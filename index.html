@@ -114,7 +114,7 @@ h2{font-size:22px;font-weight:700}
 .seg button{flex:1;border:0;background:transparent;color:var(--ink);font:600 15px Inter,sans-serif;min-height:40px;border-radius:9px;cursor:pointer}
 .seg button.on{background:var(--paper);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .shareimg{display:block;margin:0 auto;max-width:100%;max-height:60vh;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
-.textshare{font:500 15px/1.5 'IBM Plex Mono',monospace;white-space:pre-wrap;background:color-mix(in srgb,var(--ink) 6%,transparent);border-radius:12px;padding:12px 14px}
+.textshare{overflow-wrap:anywhere;font:500 15px/1.5 'IBM Plex Mono',monospace;white-space:pre-wrap;background:color-mix(in srgb,var(--ink) 6%,transparent);border-radius:12px;padding:12px 14px}
 .toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s}
 .toast.on{opacity:1}
 .tabs{position:fixed;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--paper) 94%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--rule);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -151,7 +151,6 @@ label{font-weight:600;font-size:15px}
   <button class="tab" data-tab="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Profile</button>
 </div></nav>
 <div class="toast" id="toast" role="status"></div>
-<canvas id="cv" hidden></canvas>
 <script>
 {
 /* ---------- Question bank: every price has a basis and a source ---------- */
@@ -221,7 +220,7 @@ readHash();
 
 /* ---------- State ---------- */
 let G=null; // current game {mode,qs:[ids],i,scores:[],guesses:[],phase:'ask'|'reveal'}
-let tab='home',shareFmt='story';
+let tab='home';
 const $=s=>document.querySelector(s);
 const V=$('#view');
 function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),1800);}
@@ -336,14 +335,12 @@ function vResults(){
   <div class="row mono small" style="justify-content:space-between"><span style="flex:none">🔥 ${D.streak}-day streak</span><span style="flex:none">${BOARD&&BOARD.me?`Rank #${BOARD.me.rank} of ${BOARD.players}`:'Ranking…'}</span></div>
  </div>
  <div class="card stack">
-  <h2>Share your receipt</h2>
-  <div class="seg" role="tablist"><button data-fmt="story" class="${shareFmt==='story'?'on':''}">Story 9:16</button><button data-fmt="post" class="${shareFmt==='post'?'on':''}">Post 4:5</button><button data-fmt="text" class="${shareFmt==='text'?'on':''}">Text</button></div>
+  <h2>Share your results</h2>
   <div id="sharebox"></div>
   <label for="nm">Your name on the leaderboard and challenge links</label>
   <input class="txt" id="nm" maxlength="14" placeholder="e.g. drew" value="${esc(nm)}">
   <button class="btn go" id="share">Share results</button>
-  <button class="btn ghost" id="copylink">Copy challenge link</button>
-  <div class="note" id="sharenote">Press and hold the image to save it.</div>
+  <div class="note" id="sharenote">Paste it anywhere: iMessage, WhatsApp, group chats.</div>
  </div>
  <div class="card"><h2 style="margin-bottom:8px">Your answers</h2><div class="lines" style="font:15px Inter,sans-serif">${(t.items||[]).map(it=>`<div><span>${esc(it.name)}</span><b>${money(it.price)}</b></div>`).join('')}</div><p class="small mute" style="margin:10px 0 0">Answers never appear on shared cards.</p></div>
  <button class="btn soft" id="to-home">Back to today</button>
@@ -379,51 +376,16 @@ function vStats(){
 }
 
 /* ---------- Share card (canvas) ---------- */
-function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
-function drawCard(fmt){
- const t=D.today,cv=$('#cv'),W=1080,H=fmt==='story'?1920:1350;cv.width=W;cv.height=H;const c=cv.getContext('2d');
- c.fillStyle='#0a8a4c';c.fillRect(0,0,W,H);
- c.fillStyle='rgba(255,255,255,.07)';for(let i=0;i<14;i++){c.beginPath();c.arc(W*.85,H*.08,120+i*90,0,Math.PI*2);c.lineWidth=2;c.strokeStyle='rgba(255,255,255,.06)';c.stroke();}
- const story=fmt==='story',px=story?110:120,pw=W-px*2,top=story?260:110,ph=story?1300:1010,z=story?1:.82;
- // receipt with zigzag bottom
- c.save();c.shadowColor='rgba(0,0,0,.25)';c.shadowBlur=40;c.shadowOffsetY=16;c.fillStyle='#fbf8f1';c.beginPath();c.moveTo(px,top);c.lineTo(px+pw,top);c.lineTo(px+pw,top+ph);const zz=36;for(let x=px+pw;x>px;x-=zz){c.lineTo(x-zz/2,top+ph+18);c.lineTo(x-zz,top+ph);}c.lineTo(px,top);c.fill();c.restore();
- const L=px+64,R=px+pw-64;let y=top+(110*z);
- c.fillStyle='#17150f';c.textBaseline='alphabetic';
- c.font=`800 ${62*z}px Archivo`;c.fillText('Guess the Price',L,y);
- c.font=`500 ${34*z}px "IBM Plex Mono"`;c.fillStyle='#6d675b';y+=64*z;c.fillText(`Daily #${PUZS} · ${DATESTR}`,L,y);
- const dash=yy=>{c.save();c.setLineDash([14,12]);c.strokeStyle='#c9bfac';c.lineWidth=3;c.beginPath();c.moveTo(L,yy);c.lineTo(R,yy);c.stroke();c.restore();};
- y+=50*z;dash(y);
- y+=200*z;c.fillStyle='#17150f';c.font=`600 ${190*z}px "IBM Plex Mono"`;c.fillText(t.total.toLocaleString(),L-8,y);
- c.font=`500 ${42*z}px "IBM Plex Mono"`;c.fillStyle='#6d675b';c.textAlign='right';c.fillText('/ 5,000',R,y);c.textAlign='left';
- y+=70*z;c.fillStyle='#0a8a4c';c.font=`700 ${44*z}px Archivo`;c.fillText(rank(t.total),L,y);
- y+=50*z;dash(y);y+=40*z;
- const rowH=96*z,bx=L+90*z,bw=R-bx-150*z;
- t.scores.forEach((p,i)=>{const cy=y+rowH*i+rowH/2;c.fillStyle='#17150f';c.font=`500 ${40*z}px "IBM Plex Mono"`;c.fillText((i+1)+'.',L,cy+14*z);
-  rr(c,bx,cy-20*z,bw,40*z,8);c.fillStyle='#e8e1d2';c.fill();rr(c,bx,cy-20*z,Math.max(bw*.03,bw*p/1000),40*z,8);c.fillStyle=TIERCOL[tier(p)];c.fill();
-  c.fillStyle='#17150f';c.textAlign='right';c.font=`600 ${40*z}px "IBM Plex Mono"`;c.fillText(p.toLocaleString(),R,cy+14*z);c.textAlign='left';});
- y+=rowH*5+20*z;dash(y);y+=78*z;
- c.fillStyle='#17150f';c.font=`600 ${42*z}px "IBM Plex Mono"`;c.fillText(`🔥 ${D.streak}-day streak`,L,y);
- y+=96*z;c.font=`800 ${52*z}px Archivo`;c.fillText('Can you beat my score?',L,y);
- c.fillStyle='#fff';c.textAlign='center';c.font=`700 ${story?50:44}px Archivo`;c.fillText('Play today’s challenge',W/2,top+ph+(story?150:110));
- c.font=`500 ${story?34:30}px "IBM Plex Mono"`;c.globalAlpha=.85;c.fillText('Five prices · one minute',W/2,top+ph+(story?210:160));c.globalAlpha=1;c.textAlign='left';
- return cv;
-}
 function shareText(){const t=D.today;return `Guess the Price #${PUZS}\n${t.total.toLocaleString()} / 5,000 · ${rank(t.total)}\n${t.scores.map(p=>EMOJI[tier(p)]).join('')}\n🔥 ${D.streak}-day streak\nCan you beat me?`;}
 function link(){const nm=(D.name||'friend').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,14)||'friend';return location.href.split('#')[0]+`#vs-${PUZ}-${D.today.total}-${D.today.scores.map(tier).join('')}-${nm}`;}
-let imgURL='';
 function paintShare(){
  const box=$('#sharebox');if(!box)return;
- if(shareFmt==='text'){box.innerHTML=`<div class="textshare">${esc(shareText())}</div>`;$('#sharenote').textContent='Paste anywhere: iMessage, WhatsApp, group chats.';return;}
- box.innerHTML='<div class="note">Printing your receipt…</div>';
- (document.fonts?Promise.all(['800 40px Archivo','700 40px Archivo','500 40px "IBM Plex Mono"','600 40px "IBM Plex Mono"'].map(f=>document.fonts.load(f))).catch(()=>{}):Promise.resolve()).then(()=>{imgURL=drawCard(shareFmt).toDataURL('image/png');box.innerHTML=`<img class="shareimg" alt="Your Guess the Price results card" src="${imgURL}">`;$('#sharenote').textContent='Press and hold the image to save it.';});
+ box.innerHTML=`<div class="textshare">${esc(shareText()+'\n'+link())}</div>`;
 }
 async function copy(s,msg){try{await navigator.clipboard.writeText(s);toast(msg);}catch(e){toast('Copy blocked here. Select the text instead.');}}
 async function doShare(){
  const txt=shareText()+'\n'+link();
- try{
-  if(shareFmt!=='text'&&navigator.canShare){const blob=await (await fetch(imgURL)).blob();const f=new File([blob],'guess-the-price.png',{type:'image/png'});if(navigator.canShare({files:[f]})){await navigator.share({files:[f],text:txt});return;}}
-  if(navigator.share){await navigator.share({text:txt});return;}
- }catch(e){if(e&&e.name==='AbortError')return;}
+ try{if(navigator.share){await navigator.share({text:txt});return;}}catch(e){if(e&&e.name==='AbortError')return;}
  copy(txt,'Results copied. Paste them anywhere.');
 }
 
@@ -540,13 +502,12 @@ V.addEventListener('click',e=>{
  else if(b.id==='see-board')setTab('board');
  else if(b.id==='to-home')setTab('home');
  else if(b.id==='share')doShare();
- else if(b.id==='copylink')copy(link(),'Challenge link copied');
- else if(b.dataset.fmt){shareFmt=b.dataset.fmt;document.querySelectorAll('.seg [data-fmt]').forEach(x=>x.classList.toggle('on',x===b));paintShare();}
+
  else if(b.id==='reset'){if(b.dataset.armed){try{localStorage.removeItem('gtp2')}catch(x){}D={streak:0,maxStreak:0,last:null,games:0,best:0,sum:0,tiers:{p:0,g:0,y:0,o:0,r:0},today:null,practiceBest:0,name:''};render();toast('Data reset');}else{b.dataset.armed=1;b.textContent='Tap again to confirm';}}
 });
 V.addEventListener('input',e=>{
  if(e.target.id==='guess'){const v=parse(e.target.value);$('#submit').disabled=!(v>0);$('#hint').textContent=v>0?short(v):'Tip: type 35k or 8m for big numbers';}
- if(e.target.id==='nm'){D.name=e.target.value.replace(/[^A-Za-z0-9]/g,'').slice(0,14);save();clearTimeout(nameT);nameT=setTimeout(()=>{if(D.name&&D.today)rpc('set_display_name',{p_name:D.name}).then(loadBoard).catch(()=>{});},700);}
+ if(e.target.id==='nm'){D.name=e.target.value.replace(/[^A-Za-z0-9]/g,'').slice(0,14);save();paintShare();clearTimeout(nameT);nameT=setTimeout(()=>{if(D.name&&D.today)rpc('set_display_name',{p_name:D.name}).then(loadBoard).catch(()=>{});},700);}
 });
 let nameT=0;
 V.addEventListener('submit',e=>{e.preventDefault();submit();});
