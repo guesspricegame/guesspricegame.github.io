@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Five prices a day. How close can you get? A daily price-guessing game.">
+<meta property="og:title" content="Guess the Price">
+<meta property="og:description" content="Five prices a day. How close can you get?">
+<meta name="theme-color" content="#0a8a4c">
+<title>Guess the Price</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday daily game: calm, premium, a little playful at the reveal
+   IDEA a printed till receipt and price tag: each guess is a line item, the day is a receipt
+   PICTURE a big illustrated product tile per question; the receipt itself on the results screen
+   COLOUR warm paper ground, black ink, one confident register green; tier colours only for scores
+   TYPE Archivo 800 for headings + Inter body + IBM Plex Mono for every price
+   LAYOUT one phone-width column, top bar and bottom tabs; at 720px+ the same column centred on paper */
+:root{color-scheme:light dark;--bg:light-dark(#ece6da,#100f0c);--paper:light-dark(#fbf8f1,#1c1a15);--ink:light-dark(#17150f,#f3efe6);--mute:light-dark(#6d675b,#a49d8f);--rule:light-dark(#d9d1c1,#37332b);--green:light-dark(#0a8a4c,#3fd187);--gfill:light-dark(#0a8a4c,#1f9e5e);--t-p:#0a8a4c;--t-g:#2fb36a;--t-y:#e0ad12;--t-o:#ea7a2c;--t-r:#d8473a}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.app{max-width:520px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding:0 16px 96px}
+.top{display:flex;align-items:center;justify-content:space-between;padding:14px 0 10px;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;font:800 21px/1 Archivo,sans-serif;letter-spacing:-.02em;color:var(--ink);text-decoration:none;background:none;border:0;padding:0;cursor:pointer}
+.brand svg{flex:none}
+.chip{display:inline-flex;align-items:center;gap:6px;font:600 14px/1 'IBM Plex Mono',monospace;background:var(--paper);border:1px solid var(--rule);border-radius:999px;padding:8px 12px;white-space:nowrap}
+h1,h2{font-family:Archivo,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,8vw,40px);font-weight:800}
+h2{font-size:22px;font-weight:700}
+.mono{font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums}
+.mute{color:var(--mute)}
+.small{font-size:14px}
+.card{background:var(--paper);border:1px solid var(--rule);border-radius:20px;padding:18px}
+.stack{display:grid;gap:14px}
+.btn{appearance:none;border:0;border-radius:14px;min-height:52px;padding:0 20px;font:700 17px/1 Archivo,sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;transition:transform .12s}
+.btn:active{transform:scale(.98)}
+.btn:focus-visible,.tab:focus-visible,input:focus-visible,.seg button:focus-visible{outline:3px solid color-mix(in srgb,var(--green) 55%,transparent);outline-offset:2px}
+.btn.go{background:var(--gfill);color:#fff}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.btn.soft{background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink)}
+.btn[disabled]{opacity:.4;cursor:default}
+.row{display:flex;gap:10px;align-items:center}
+.row>*{flex:1}
+.hero{border-radius:24px;overflow:hidden;background:var(--gfill);color:#fff;padding:20px;display:grid;gap:14px}
+.hero .lbl{font:500 14px/1.2 'IBM Plex Mono',monospace;opacity:.85}
+.hero h1{color:#fff}
+.hero .btn{background:#fff;color:#0b3d24}
+.tiles{display:flex;gap:6px}
+.tile{width:28px;height:28px;border-radius:7px;background:color-mix(in srgb,var(--ink) 10%,transparent)}
+.hero .tile{background:rgba(255,255,255,.22)}
+.tile.p{background:var(--t-p);box-shadow:inset 0 0 0 3px #fff}
+.tile.g{background:var(--t-g)}.tile.y{background:var(--t-y)}.tile.o{background:var(--t-o)}.tile.r{background:var(--t-r)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;text-align:center}
+.stat b{display:block;font:600 22px/1.1 'IBM Plex Mono',monospace}
+.stat span{font-size:13px;color:var(--mute)}
+.cats{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.cat{flex:none;font:600 14px Inter,sans-serif;border:0;border-radius:14px;padding:12px 14px;white-space:nowrap;color:#17150f;cursor:pointer;display:grid;gap:2px;text-align:left;min-height:44px}
+.cat span{font:500 13px 'IBM Plex Mono',monospace;opacity:.7}
+.cat:focus-visible{outline:3px solid color-mix(in srgb,var(--green) 55%,transparent);outline-offset:2px}
+.board{display:grid;gap:2px}
+.brow{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 4px;border-bottom:1px dashed var(--rule)}
+.brow:last-child{border-bottom:0}
+.brow.me{background:color-mix(in srgb,var(--green) 12%,transparent);border-radius:10px;font-weight:600}
+.brow .n{font:500 14px 'IBM Plex Mono',monospace;color:var(--mute)}
+.brow .s{font:600 16px 'IBM Plex Mono',monospace;white-space:nowrap}
+.prog{display:flex;gap:6px;margin:4px 0 12px}
+.prog i{flex:1;height:6px;border-radius:3px;background:color-mix(in srgb,var(--ink) 12%,transparent)}
+.prog i.on{background:var(--ink)}
+.art{border-radius:22px;overflow:hidden;aspect-ratio:5/4;max-height:42vh;width:100%;position:relative}
+.art svg{width:100%;height:100%;display:block}
+.tag{position:absolute;left:14px;top:14px;font:600 13px/1 'IBM Plex Mono',monospace;background:rgba(255,255,255,.92);color:#17150f;border-radius:999px;padding:7px 10px}
+.qtext{font:700 clamp(22px,6vw,27px)/1.15 Archivo,sans-serif;letter-spacing:-.015em;margin:16px 0 6px;text-wrap:balance}
+.basis{font-size:14px;color:var(--mute);margin:0 0 14px}
+.field{display:flex;align-items:center;background:var(--paper);border:2px solid var(--ink);border-radius:16px;padding:0 16px;height:64px}
+.field span{font:600 26px 'IBM Plex Mono',monospace;margin-right:4px}
+.field input{flex:1;border:0;background:transparent;color:var(--ink);font:600 26px 'IBM Plex Mono',monospace;outline:none;width:100%;height:100%}
+.timer{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+.timer .track{flex:1;height:10px;border-radius:5px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden}
+.timer .track i{display:block;height:100%;width:100%;border-radius:5px;background:var(--ink);transform-origin:left center}
+.timer b{font:600 18px 'IBM Plex Mono',monospace;width:3.2ch;text-align:right;flex:none}
+.timer.read .track i{background:color-mix(in srgb,var(--ink) 35%,transparent)}
+.timer.read b{color:var(--mute)}
+.field.wait{border-color:var(--rule);cursor:pointer}
+.field.wait input{pointer-events:none}
+.timer.warn .track i{background:var(--t-o)}.timer.warn b{color:var(--t-o)}
+.timer.crit .track i{background:var(--t-r)}.timer.crit b{color:var(--t-r)}
+.timer.crit b{animation:pulse .5s ease-in-out infinite alternate}
+@keyframes pulse{to{transform:scale(1.15)}}
+.timeup{font-size:14px;font-weight:600;color:var(--t-r);margin-top:8px}
+.hint{min-height:22px;font:500 14px 'IBM Plex Mono',monospace;color:var(--mute);margin:8px 2px 12px}
+.reveal{display:grid;gap:12px}
+.price{font:600 clamp(40px,12vw,58px)/1 'IBM Plex Mono',monospace;letter-spacing:-.03em;white-space:nowrap}
+.stamp{animation:stamp .45s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes stamp{from{transform:scale(1.6) rotate(-6deg);opacity:0}to{transform:none;opacity:1}}
+.lines{display:grid;gap:0;font:500 15px 'IBM Plex Mono',monospace}
+.lines div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px dashed var(--rule)}
+.lines div b{font-weight:600;white-space:nowrap}
+.pts{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.pts .big{font:600 34px/1 'IBM Plex Mono',monospace}
+.verdict{display:inline-flex;align-items:center;gap:8px;font-weight:600}
+.fact{font-size:15px;line-height:1.5}
+.fact a{color:var(--green)}
+.receipt{background:#fbf8f1;color:#17150f;padding:22px 20px 30px;border-radius:6px 6px 0 0;position:relative;filter:drop-shadow(0 6px 14px rgba(0,0,0,.12));--mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/16px 100%;mask:var(--mask);-webkit-mask:var(--mask)}
+.receipt .rl{display:grid;grid-template-columns:2.4em minmax(0,1fr) 3.6em;gap:8px;align-items:center;font:500 14px 'IBM Plex Mono',monospace;padding:7px 0}
+.receipt .bar{height:12px;border-radius:3px;background:#e8e1d2;overflow:hidden}
+.receipt .bar i{display:block;height:100%}
+.receipt hr{border:0;border-top:1.5px dashed #c9bfac;margin:12px 0}
+.receipt .tot{font:600 clamp(44px,13vw,60px)/1 'IBM Plex Mono',monospace;letter-spacing:-.03em}
+.seg{display:flex;background:color-mix(in srgb,var(--ink) 8%,transparent);border-radius:12px;padding:4px}
+.seg button{flex:1;border:0;background:transparent;color:var(--ink);font:600 15px Inter,sans-serif;min-height:40px;border-radius:9px;cursor:pointer}
+.seg button.on{background:var(--paper);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.shareimg{display:block;margin:0 auto;max-width:100%;max-height:60vh;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.textshare{font:500 15px/1.5 'IBM Plex Mono',monospace;white-space:pre-wrap;background:color-mix(in srgb,var(--ink) 6%,transparent);border-radius:12px;padding:12px 14px}
+.toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--paper) 94%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--rule);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom,0px)}
+.tabs div{display:flex;max-width:520px;width:100%}
+.tab{flex:1;border:0;background:none;color:var(--mute);font:600 13px Inter,sans-serif;min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer}
+.tab.on{color:var(--ink)}
+.tab svg{width:22px;height:22px}
+.vs{border:2px dashed var(--ink);border-radius:20px;padding:18px;display:grid;gap:12px}
+.dist{display:grid;gap:8px}
+.drow{display:grid;grid-template-columns:7.5em minmax(0,1fr) 2.5em;gap:10px;align-items:center;font-size:14px}
+.drow .bar{height:14px;border-radius:4px;background:color-mix(in srgb,var(--ink) 8%,transparent);overflow:hidden}
+.drow .bar i{display:block;height:100%}
+.drow b{font:600 14px 'IBM Plex Mono',monospace;text-align:right}
+label{font-weight:600;font-size:15px}
+.txt{width:100%;height:48px;border:1.5px solid var(--rule);background:var(--paper);color:var(--ink);border-radius:12px;padding:0 14px;font:16px Inter,sans-serif}
+.note{font-size:13px;color:var(--mute);text-align:center;margin-top:6px}
+@media(prefers-reduced-motion:reduce){.stamp{animation:none}.btn{transition:none}.timer.crit b{animation:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <button class="brand" id="home-btn" aria-label="Guess the Price home">
+      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M3 15 15 3h11v11L14 26z" fill="var(--gfill)"/><circle cx="21" cy="9" r="2.4" fill="var(--paper)"/></svg>
+      Guess the Price
+    </button>
+    <span class="chip" id="streak-chip" title="Daily streak">🔥 0</span>
+  </header>
+  <main id="view"></main>
+</div>
+<nav class="tabs" aria-label="Main"><div>
+  <button class="tab" data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg>Today</button>
+  <button class="tab" data-tab="board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Leaderboard</button>
+  <button class="tab" data-tab="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Profile</button>
+</div></nav>
+<div class="toast" id="toast" role="status"></div>
+<canvas id="cv" hidden></canvas>
+<script>
+{
+/* ---------- Question bank: every price has a basis and a source ---------- */
+const CATBG={'Technology':'#dde7f4','Cars':'#e6e3dc','Food & Drink':'#f5e6c8','History':'#efe3d0','Luxury':'#e8e1ef','Real Estate':'#d9ebe6','Pop Culture':'#f4dde3','Everyday Life':'#e2ecdf'};
+const CATS=['Technology','Cars','Food & Drink','History','Luxury','Real Estate','Pop Culture','Everyday Life'];
+
+/* ---------- Server connection (Supabase) ----------
+   The publishable key is meant to be public: the database only lets players call the game functions,
+   and prices are revealed one at a time by the server after a guess is locked in. */
+const SB='https://muuptvqgqjvnzahhojrs.supabase.co';
+const KEY='sb_publishable_JMRAUYWFcN_TGFJilfLmdQ_gMa1mdFh';
+let SESS=(()=>{try{return JSON.parse(localStorage.getItem('gtp_sess')||'null')}catch(e){return null}})();
+function saveSess(s){SESS=s;try{localStorage.setItem('gtp_sess',JSON.stringify(s))}catch(e){}}
+async function authFetch(path,body){
+ const r=await fetch(SB+'/auth/v1/'+path,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body||{})});
+ const j=await r.json().catch(()=>({}));
+ if(!r.ok)throw new Error(j.msg||j.error_description||j.message||('Sign-in failed ('+r.status+')'));
+ return j;
+}
+async function ensureSession(){
+ if(SESS&&SESS.access_token&&SESS.expires_at*1000>Date.now()+60000)return;
+ if(SESS&&SESS.refresh_token){try{saveSess(await authFetch('token?grant_type=refresh_token',{refresh_token:SESS.refresh_token}));return;}catch(e){}}
+ saveSess(await authFetch('signup',{})); // anonymous player: no email, no password
+}
+async function rpc(fn,args,retry){
+ await ensureSession();
+ const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+SESS.access_token,'Content-Type':'application/json'},body:JSON.stringify(args||{})});
+ if(r.status===401&&!retry){SESS=null;return rpc(fn,args,true);}
+ const t=await r.text();const j=t?JSON.parse(t):null;
+ if(!r.ok)throw new Error((j&&(j.message||j.msg))||('Server error '+r.status));
+ return j;
+}
+
+/* ---------- Scoring: same penalty for 2x too high and 2x too low ---------- */
+const LN3=Math.log(3);
+function score(g,a){if(!(g>0))return 0;const e=Math.abs(Math.log(g/a));if(e<=Math.log(1.01))return 1000;const x=Math.max(0,1-e/LN3);return Math.round(1000*(x**1.5));}
+function tier(p){return p===1000?'p':p>=850?'g':p>=650?'y':p>=250?'o':'r';}
+const TIERNAME={p:'Perfect',g:'Within ~10%',y:'Within ~25%',o:'Within 2×',r:'More than 2× off'};
+const TIERCOL={p:'#0a8a4c',g:'#2fb36a',y:'#e0ad12',o:'#ea7a2c',r:'#d8473a'};
+const EMOJI={p:'🎯',g:'🟩',y:'🟨',o:'🟧',r:'🟥'};
+const VERDICT={p:'Perfect!',g:'So close',y:'Nice',o:'In the ballpark',r:'Way off'};
+function rank(t){return t>=4500?'Price whisperer':t>=3750?'Sharp shopper':t>=2750?'Savvy spender':t>=1500?'Window shopper':'Big spender';}
+
+/* ---------- Money formatting & parsing (accepts 35k, 8m, 1,200) ---------- */
+function money(v){const c=v<100&&v%1!==0;return '$'+v.toLocaleString('en-US',{minimumFractionDigits:c?2:0,maximumFractionDigits:c?2:0});}
+function parse(s){s=String(s).toLowerCase().replace(/[$,\s]/g,'');const m=s.match(/^(\d*\.?\d+)([kmb])?$/);if(!m)return NaN;return parseFloat(m[1])*({k:1e3,m:1e6,b:1e9}[m[2]]||1);}
+function short(v){if(v>=1e9)return '≈ $'+(v/1e9).toFixed(v>=1e10?0:1)+' billion';if(v>=1e6)return '≈ $'+(v/1e6).toFixed(v>=1e7?0:1)+' million';if(v>=1e4)return '≈ $'+Math.round(v/1e3)+' thousand';return money(v);}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- Dates & storage ---------- */
+const now=new Date();
+const dkey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const TODAY=dkey(now);
+const YDAY=dkey(new Date(now.getFullYear(),now.getMonth(),now.getDate()-1));
+let PUZ=null,PUZS='';
+const DATESTR=now.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+function load(){try{return JSON.parse(localStorage.getItem('gtp2')||'{}')}catch(e){return {}}}
+let D=Object.assign({streak:0,maxStreak:0,last:null,games:0,best:0,sum:0,tiers:{p:0,g:0,y:0,o:0,r:0},today:null,practiceBest:0,name:''},load());
+if(D.last&&D.last!==TODAY&&D.last!==YDAY)D.streak=0;
+if(D.today&&D.today.date!==TODAY)D.today=null;
+function save(){try{localStorage.setItem('gtp2',JSON.stringify(D))}catch(e){}}
+
+/* ---------- Challenge links: #vs-<puzzle>-<score>-<tiles>-<name> ---------- */
+let VS=null;
+function readHash(){const m=location.hash.slice(1).match(/^vs-(\d{1,4})-(\d{1,4})-([pgyor]{5})-([a-z0-9]{1,14})$/i);VS=m?{puz:+m[1],total:+m[2],tiles:m[3].toLowerCase(),name:m[4]}:null;}
+readHash();
+
+/* ---------- State ---------- */
+let G=null; // current game {mode,qs:[ids],i,scores:[],guesses:[],phase:'ask'|'reveal'}
+let tab='home',shareFmt='story';
+const $=s=>document.querySelector(s);
+const V=$('#view');
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),1800);}
+function chip(){$('#streak-chip').textContent='🔥 '+D.streak;}
+function tilesHTML(arr,n=5){let h='';for(let i=0;i<n;i++)h+=`<i class="tile ${arr[i]||''}"></i>`;return `<div class="tiles">${h}</div>`;}
+function setTab(t){tab=t;document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===t&&!G));render();window.scrollTo(0,0);}
+
+/* ---------- Illustrations (placeholders until licensed photos) ---------- */
+function art(k,bg){
+ const sh='<ellipse cx="100" cy="140" rx="52" ry="7" fill="#000" opacity=".12"/>';
+ const A={
+ mustang:`${sh}<path d="M22 110c-4 0-6-4-5-9l3-9c1-4 4-6 9-7l26-5c9-10 20-17 33-17h22c12 0 22 6 30 14l23 6c8 2 13 6 14 12l1 8c0 4-3 7-7 7z" fill="#c8402f"/><path d="M22 110c-4 0-6-4-5-9l3-9h160l1 8c0 4-3 7-7 7z" fill="#a5321f"/><path d="M62 82c8-9 17-14 28-14h20c10 0 18 5 25 14z" fill="#2b3440"/><path d="M98 68v14" stroke="#c8402f" stroke-width="4"/><path d="M66 80c6-6 12-9 20-10" stroke="#fff" stroke-width="2" opacity=".35" fill="none"/><path d="M20 96h160" stroke="#fff" stroke-width="3" opacity=".8"/><g><circle cx="56" cy="112" r="15" fill="#1d1d1f"/><circle cx="56" cy="112" r="7" fill="#c9ccd1"/><circle cx="150" cy="112" r="15" fill="#1d1d1f"/><circle cx="150" cy="112" r="7" fill="#c9ccd1"/></g><rect x="176" y="90" width="6" height="5" rx="2" fill="#f7e3a1"/>`,
+ pickup:`${sh}<g transform="translate(100 84) scale(.86) translate(-100 -84)"><path d="M18 84h74v30H18z" fill="#2a5aa0"/><path d="M92 112V66c0-3 2-5 5-5h34c3 0 5 1 7 3l20 22h22c4 0 6 3 6 7v19z" fill="#2f66b3"/><path d="M100 68h30l16 18h-46z" fill="#1f2a36"/><path d="M104 70h10l-8 14h-6z" fill="#fff" opacity=".2"/><path d="M18 84h74v6H18z" fill="#1e4a86"/><rect x="176" y="92" width="10" height="6" rx="2" fill="#f7e3a1"/><rect x="14" y="108" width="174" height="8" rx="3" fill="#7d838c"/><g><circle cx="52" cy="116" r="15" fill="#1d1d1f"/><circle cx="52" cy="116" r="6" fill="#aab0b8"/><circle cx="154" cy="116" r="15" fill="#1d1d1f"/><circle cx="154" cy="116" r="6" fill="#aab0b8"/></g></g>`,
+ modelt:`${sh}<path d="M70 42h56v4H70z" fill="#1d1d1f"/><path d="M74 46h4v36h-4zM118 46h4v36h-4z" fill="#1d1d1f"/><path d="M60 82h82v22H60z" fill="#1d1d1f"/><path d="M142 78h22v26h-22z" fill="#1d1d1f"/><rect x="164" y="80" width="10" height="20" rx="2" fill="#c9a24a"/><path d="M40 100c6-8 14-10 26-10h80c12 0 22 2 28 10" stroke="#1d1d1f" stroke-width="5" fill="none"/><g fill="none" stroke="#1d1d1f"><circle cx="64" cy="112" r="18" stroke-width="4"/><circle cx="152" cy="112" r="18" stroke-width="4"/></g><g stroke="#55504a" stroke-width="1.6">${[0,30,60,90,120,150].map(a=>`<path d="M${64+17*Math.cos(a*Math.PI/180)} ${112+17*Math.sin(a*Math.PI/180)}L${64-17*Math.cos(a*Math.PI/180)} ${112-17*Math.sin(a*Math.PI/180)}M${152+17*Math.cos(a*Math.PI/180)} ${112+17*Math.sin(a*Math.PI/180)}L${152-17*Math.cos(a*Math.PI/180)} ${112-17*Math.sin(a*Math.PI/180)}"/>`).join('')}</g><circle cx="64" cy="112" r="4" fill="#c9a24a"/><circle cx="152" cy="112" r="4" fill="#c9a24a"/><path d="M80 82v-4h40v4" fill="#2b2a28"/>`,
+ sold:`${sh}<path d="M40 76 84 40l44 36z" fill="#3f5f73"/><rect x="48" y="74" width="72" height="62" fill="#f3ece0"/><rect x="48" y="74" width="72" height="6" fill="#d8cdbb"/><rect x="76" y="104" width="16" height="32" rx="2" fill="#8a5a36"/><rect x="56" y="88" width="14" height="14" fill="#9cc3d8"/><rect x="98" y="88" width="14" height="14" fill="#9cc3d8"/><rect x="104" y="44" width="8" height="18" fill="#7a4a30"/><rect x="146" y="70" width="4" height="66" fill="#6b5a44"/><rect x="136" y="78" width="40" height="26" rx="3" fill="#d8473a"/><text x="156" y="96" font-family="Archivo" font-weight="800" font-size="12" fill="#fff" text-anchor="middle">SOLD</text>`,
+ ranch:`${sh}<path d="M22 84 46 64h112l24 20z" fill="#7a4a30"/><rect x="28" y="84" width="148" height="50" fill="#e9d6b4"/><path d="M28 84h148v5H28z" fill="#c9b08a"/><rect x="40" y="98" width="30" height="16" fill="#9cc3d8"/><rect x="92" y="96" width="16" height="38" fill="#c8402f"/><rect x="124" y="98" width="40" height="36" fill="#d8c3a0"/><g stroke="#bca784" stroke-width="2">${[104,110,116,122,128].map(y=>`<path d="M124 ${y}h40"/>`).join('')}</g><rect x="150" y="50" width="8" height="16" fill="#5a3a22"/><path d="M14 134h176" stroke="#7aa35a" stroke-width="6"/>`,
+ eggs:`${sh}<path d="M30 92h140l-8 38H38z" fill="#c9b99a"/><path d="M30 92h140v8H30z" fill="#b5a382"/>${[0,1,2,3,4,5].map(i=>`<ellipse cx="${44+i*22.4}" cy="86" rx="10" ry="13" fill="#fffaf0"/><ellipse cx="${41+i*22.4}" cy="81" rx="3" ry="5" fill="#fff"/>`).join('')}<path d="M38 104c14 4 110 4 124 0" stroke="#a8977a" stroke-width="2" fill="none"/>`,
+ hotdog:`${sh}<path d="M26 98c0-10 10-14 22-14h70c12 0 22 4 22 14s-10 18-22 18H48c-12 0-22-8-22-18z" fill="#e0a05a"/><rect x="22" y="88" width="122" height="14" rx="7" fill="#b5462e"/><path d="M30 94q6-6 12 0t12 0 12 0 12 0 12 0 12 0 12 0 12 0 12 0" stroke="#f4c430" stroke-width="3" fill="none"/><path d="M30 104c10 6 86 6 106 0" stroke="#c9843f" stroke-width="3" fill="none"/><path d="M146 58h36l-5 76h-26z" fill="#fff"/><path d="M147 74h34l-1 14h-32z" fill="#d8473a"/><rect x="144" y="52" width="40" height="8" rx="3" fill="#e9e4da"/><path d="M168 54 176 22" stroke="#d8473a" stroke-width="4" stroke-linecap="round"/>`,
+ bottle:`${sh}<path d="M92 18h16v14c0 6 6 10 6 22 0 10-6 14-6 24s8 14 8 30v22c0 6-4 8-10 8h-12c-6 0-10-2-10-8v-22c0-16 8-20 8-30s-6-14-6-24c0-12 6-16 6-22z" fill="#7fb39d" opacity=".9"/><path d="M90 78c0 6 8 12 8 30v26c-4 0-10-1-10-8v-22c0-12 4-18 2-26z" fill="#4a2a1e" opacity=".85"/><path d="M110 76c2 8 6 14 6 32v18c0 6-4 8-10 8h-6V100c0-10 6-18 10-24z" fill="#4a2a1e" opacity=".85"/><rect x="90" y="12" width="20" height="8" rx="2" fill="#c8402f"/><path d="M96 40c-2 8-2 20 0 28" stroke="#fff" stroke-width="3" opacity=".45" fill="none"/><circle cx="148" cy="54" r="20" fill="#c9ccd1"/><circle cx="148" cy="54" r="16" fill="none" stroke="#aab0b8" stroke-width="2"/><text x="148" y="60" font-family="Archivo" font-weight="800" font-size="16" fill="#5d6168" text-anchor="middle">5¢</text>`,
+ castle:`${sh}<g transform="translate(100 84) scale(.86) translate(-100 -84)"><g transform="rotate(-6 100 84)"><path d="M28 46h144v20a10 10 0 0 0 0 20v20a10 10 0 0 0 0 20v4H28v-4a10 10 0 0 0 0-20V86a10 10 0 0 0 0-20z" fill="#fbf3e2"/><path d="M28 46h144v12H28z" fill="#2a5aa0"/><path d="M62 118V84h8v-8h6v8h8V70h-4l8-14 8 14h-4v14h8v-8h6v8h8v34z" fill="#c8a2d6"/><path d="M90 118v-12a6 6 0 0 1 12 0v12z" fill="#7d5a92"/><text x="150" y="92" font-family="Archivo" font-weight="800" font-size="13" fill="#2a5aa0" text-anchor="middle">1955</text><text x="150" y="108" font-family="IBM Plex Mono" font-size="9" fill="#2a5aa0" text-anchor="middle">ADMIT ONE</text></g></g>`,
+ handheld:`${sh}<rect x="68" y="14" width="64" height="122" rx="8" fill="#cfccc4"/><path d="M132 120v8c0 4-4 8-8 8h-8z" fill="#b9b5ab"/><rect x="76" y="22" width="48" height="44" rx="4" fill="#6b6a72"/><rect x="83" y="28" width="34" height="30" fill="#9bbc0f"/><path d="M92 50h6v-6h6v-6h6" stroke="#306230" stroke-width="5" fill="none"/><path d="M80 90h18M89 81v18" stroke="#2b2b30" stroke-width="7" stroke-linecap="round"/><circle cx="112" cy="94" r="5.5" fill="#9a2a5a"/><circle cx="122" cy="86" r="5.5" fill="#9a2a5a"/><g stroke="#8d8a82" stroke-width="2.4" stroke-linecap="round"><path d="M108 120l8-6M114 124l8-6M120 128l8-6"/></g>`,
+ frame:`${sh}<rect x="46" y="12" width="108" height="128" fill="url(#gold)"/><rect x="56" y="22" width="88" height="108" fill="#a57c2c"/><rect x="60" y="26" width="80" height="100" fill="#2a2621"/><ellipse cx="100" cy="66" rx="14" ry="17" fill="#8a6b4c"/><path d="M68 126c4-24 16-36 32-36s28 12 32 36z" fill="#3f4a5c"/><ellipse cx="100" cy="60" rx="24" ry="28" fill="#f7e3a1" opacity=".12"/><circle cx="84" cy="104" r="7" fill="#c7d3de" opacity=".7"/>`,
+ ipod:`${sh}<rect x="72" y="14" width="56" height="118" rx="10" fill="#f6f6f4"/><rect x="72" y="14" width="56" height="118" rx="10" fill="none" stroke="#d9d9d4" stroke-width="2"/><rect x="80" y="24" width="40" height="34" rx="3" fill="#a9b8c4"/><g stroke="#5f6f7c" stroke-width="2"><path d="M86 32h22M86 38h28M86 44h18"/></g><circle cx="100" cy="94" r="22" fill="#e9e9e5"/><circle cx="100" cy="94" r="8" fill="#f6f6f4"/><path d="M128 96c10 6 16 20 14 40" stroke="#fff" stroke-width="3" fill="none"/><circle cx="142" cy="138" r="5" fill="#fff"/>`,
+ hybrid:`${sh}<rect x="56" y="44" width="88" height="56" rx="4" fill="#1d1f24"/><rect x="62" y="50" width="76" height="44" rx="2" fill="url(#gl)"/><path d="M56 44h-14c-10 0-16 8-16 16v24c0 8 6 16 16 16h14z" fill="#3c4250"/><path d="M144 44h14c10 0 16 8 16 16v24c0 8-6 16-16 16h-14z" fill="#3c4250"/><circle cx="41" cy="62" r="6" fill="#20232a"/><g fill="#20232a"><circle cx="159" cy="70" r="3.5"/><circle cx="166" cy="76" r="3.5"/><circle cx="152" cy="76" r="3.5"/><circle cx="159" cy="82" r="3.5"/></g><circle cx="159" cy="90" r="5" fill="#20232a"/><path d="M38 80h6M41 77v6" stroke="#20232a" stroke-width="3"/><rect x="90" y="100" width="20" height="16" fill="#2b2f37"/><rect x="74" y="114" width="52" height="8" rx="3" fill="#2b2f37"/>`,
+ map:`${sh}<path d="M30 26l46 8 48-8 46 8v104l-46-8-48 8-46-8z" fill="#efe0bf"/><path d="M76 34v104M124 26v104" stroke="#d8c59c" stroke-width="2"/><path d="M58 56c14-8 28 0 40-6s30-4 44 4c6 12-2 22 4 34s-8 26-22 28-30-6-42-2-24-6-26-20 8-18 2-38z" fill="#c8402f" opacity=".75"/><path d="M96 40c4 20-6 30-2 48s-6 32-2 44" stroke="#4a86b8" stroke-width="3" fill="none"/><circle cx="96" cy="128" r="4" fill="#1d1d1f"/><path d="M150 112l8-14 8 14-8-4z" fill="#5a3a22"/>`,
+ mountains:`${sh}<path d="M10 134 62 54l30 40 24-34 74 74z" fill="#5f7d8c"/><path d="M62 54l-14 22 8-4 6 8 8-10 6 4z" fill="#fff"/><path d="M116 60l-12 18 8-3 4 6 8-8 6 3z" fill="#fff"/><path d="M10 134 62 54v80z" fill="#4c6775"/><path d="M116 60v74H92z" fill="#4c6775" opacity=".6"/>${[30,46,150,168].map((x,i)=>`<path d="M${x} ${136}l10-${24+i%2*6} 10 ${24+i%2*6}z" fill="#2f5a3c"/>`).join('')}<circle cx="160" cy="34" r="12" fill="#fff6d6"/>`,
+ clock:`${sh}<rect x="60" y="22" width="80" height="112" rx="8" fill="#6b7a5a"/><rect x="60" y="22" width="12" height="112" fill="#5a684b"/><circle cx="100" cy="58" r="26" fill="#fbf8f1"/><circle cx="100" cy="58" r="26" fill="none" stroke="#3e4a33" stroke-width="3"/><path d="M100 58V40M100 58l12 8" stroke="#17150f" stroke-width="3" stroke-linecap="round"/><rect x="76" y="96" width="48" height="8" rx="2" fill="#2b2f24"/><rect x="88" y="78" width="24" height="26" fill="#f2e8cf"/><g stroke="#c9b99a" stroke-width="1.5"><path d="M92 84h16M92 90h16"/></g>`,
+ phone:`${sh}<rect x="70" y="22" width="60" height="116" rx="12" fill="#1c1c1e"/><rect x="74" y="34" width="52" height="86" rx="3" fill="url(#gl)"/><circle cx="100" cy="128" r="5" fill="none" stroke="#555" stroke-width="1.5"/><rect x="92" y="27" width="16" height="2.5" rx="1.2" fill="#444"/><path d="M74 34h52v30L74 96z" fill="#fff" opacity=".18"/>`,
+ pump:`${sh}<rect x="68" y="34" width="50" height="104" rx="6" fill="#c8402f"/><rect x="68" y="34" width="10" height="104" fill="#a5321f"/><rect x="78" y="44" width="32" height="22" rx="3" fill="#1f2a22"/><text x="94" y="60" font-family="IBM Plex Mono" font-size="11" fill="#7cf0a6" text-anchor="middle">1.??</text><rect x="80" y="74" width="28" height="10" rx="2" fill="#f4e7d4"/><path d="M118 70c22 0 24 10 24 30v24" fill="none" stroke="#222" stroke-width="5" stroke-linecap="round"/><path d="M134 120h16l-3 10h-10z" fill="#333"/><rect x="62" y="134" width="62" height="6" rx="2" fill="#7a2a1e"/>`,
+ watch:`${sh}<rect x="84" y="14" width="32" height="132" rx="8" fill="#8b9097"/><rect x="84" y="14" width="32" height="132" rx="8" fill="url(#mt)"/><circle cx="100" cy="80" r="40" fill="#a9aeb5"/><circle cx="100" cy="80" r="35" fill="#111"/><circle cx="100" cy="80" r="26" fill="#0c0d10"/><g stroke="#e9e4d4" stroke-width="3" stroke-linecap="round"><path d="M100 58v5M100 97v5M78 80h5M117 80h5"/></g><path d="M100 80 100 62" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M100 80 114 88" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><circle cx="100" cy="80" r="3" fill="#cfc59c"/><rect x="140" y="76" width="6" height="8" rx="2" fill="#8b9097"/>`,
+ cake:`${sh}<rect x="56" y="104" width="88" height="34" rx="5" fill="#fffaf2"/><rect x="68" y="74" width="64" height="32" rx="5" fill="#fff5e8"/><rect x="80" y="48" width="40" height="28" rx="5" fill="#fffaf2"/><path d="M56 112q11 8 22 0t22 0 22 0 22 0" fill="none" stroke="#e8b9c2" stroke-width="4"/><path d="M68 82q8 6 16 0t16 0 16 0 16 0" fill="none" stroke="#e8b9c2" stroke-width="4"/><circle cx="92" cy="40" r="7" fill="#e07a91"/><circle cx="108" cy="40" r="7" fill="#e07a91"/><path d="M86 42l14 12 14-12" fill="#e07a91"/>`,
+ tv:`${sh}<rect x="34" y="30" width="132" height="86" rx="8" fill="#1a1a1a"/><rect x="40" y="36" width="120" height="74" rx="3" fill="#2f7d3c"/><path d="M40 92h120v18H40z" fill="#276a33"/><g stroke="#fff" stroke-width="1.5" opacity=".7"><path d="M70 36v74M100 36v74M130 36v74"/></g><ellipse cx="100" cy="72" rx="20" ry="12" fill="#8a4a24" transform="rotate(-20 100 72)"/><path d="M91 74l18-6M95 70l2 4M100 68l2 4M105 66l2 4" stroke="#fff" stroke-width="1.6"/><rect x="128" y="42" width="26" height="14" rx="3" fill="#e0ad12"/><text x="141" y="53" font-family="IBM Plex Mono" font-size="10" font-weight="600" fill="#1a1a1a" text-anchor="middle">:30</text><rect x="88" y="116" width="24" height="14" fill="#2a2a2a"/><rect x="70" y="130" width="60" height="6" rx="3" fill="#2a2a2a"/>`,
+ console:`${sh}<path d="M42 70l80-22 36 10-80 24z" fill="#3a3d4a"/><path d="M42 70v22l36 12V82z" fill="#22242e"/><path d="M78 82l80-24v22l-80 24z" fill="#2c2f3b"/><path d="M92 92l40-12" stroke="#5a6aa8" stroke-width="2"/><path d="M70 120c0-10 8-14 16-14h28c8 0 16 4 16 14l4 12c1 6-6 8-10 4l-8-8H84l-8 8c-4 4-11 2-10-4z" fill="#1d1f27"/><circle cx="114" cy="116" r="2.4" fill="#e45"/><circle cx="120" cy="120" r="2.4" fill="#4a8"/><path d="M82 118h8M86 114v8" stroke="#666" stroke-width="2.4"/>`,
+ burger:`${sh}<path d="M50 84c0-28 22-42 50-42s50 14 50 42z" fill="#d9903c"/><path d="M58 70c6-16 20-24 42-24" fill="none" stroke="#f0b870" stroke-width="4" stroke-linecap="round"/><g fill="#fff3d6"><ellipse cx="80" cy="60" rx="3" ry="1.6"/><ellipse cx="98" cy="54" rx="3" ry="1.6"/><ellipse cx="116" cy="60" rx="3" ry="1.6"/><ellipse cx="106" cy="70" rx="3" ry="1.6"/><ellipse cx="88" cy="72" rx="3" ry="1.6"/></g><path d="M46 88q9 8 18 0t18 0 18 0 18 0 18 0 18 0" fill="none" stroke="#6fb33f" stroke-width="7" stroke-linecap="round"/><path d="M52 94h96l-4 6H56z" fill="#f4c430"/><rect x="50" y="100" width="100" height="14" rx="7" fill="#5b3420"/><path d="M50 118h100c0 12-10 18-24 18H74c-14 0-24-6-24-18z" fill="#d9903c"/>`,
+ stamp:`${sh}<g transform="rotate(-6 100 80)"><rect x="58" y="26" width="84" height="104" fill="#fff"/><g fill="${bg}">${Array.from({length:8},(_,i)=>`<circle cx="${62+i*10.8}" cy="26" r="3.6"/><circle cx="${62+i*10.8}" cy="130" r="3.6"/>`).join('')}${Array.from({length:10},(_,i)=>`<circle cx="58" cy="${30+i*10.4}" r="3.6"/><circle cx="142" cy="${30+i*10.4}" r="3.6"/>`).join('')}</g><rect x="66" y="34" width="68" height="88" fill="#2a5aa0"/><g fill="#fff"><rect x="66" y="96" width="68" height="6" opacity=".9"/><rect x="66" y="108" width="68" height="6" opacity=".9"/></g><path d="M100 46l6 13 14 1-11 9 4 14-13-8-13 8 4-14-11-9 14-1z" fill="#fff"/><text x="74" y="92" font-family="Archivo" font-weight="800" font-size="9" fill="#fff">FOREVER</text></g>`,
+ mac:`${sh}<path d="M62 22h76l4 104H58z" fill="#e9e2cf"/><path d="M58 126h84v12H58z" fill="#d8cfb8"/><rect x="70" y="34" width="60" height="48" rx="4" fill="#2b2d2a"/><rect x="74" y="38" width="52" height="40" rx="2" fill="#cfd8cf"/><path d="M92 54q2-6 8-6t8 6q-1 10-8 12-7-2-8-12z" fill="#2b2d2a" opacity=".6"/><rect x="104" y="98" width="24" height="4" rx="2" fill="#5d574a"/><path d="M66 22h4l-4 104h-6z" fill="#fff" opacity=".35"/>`,
+ oldtv:`${sh}<path d="M82 34 66 12M118 34l16-22" stroke="#555" stroke-width="3" stroke-linecap="round"/><rect x="40" y="34" width="120" height="96" rx="16" fill="#8a5a36"/><rect x="40" y="34" width="120" height="96" rx="16" fill="url(#wd)"/><rect x="52" y="46" width="76" height="66" rx="14" fill="#9aa39a"/><rect x="52" y="46" width="76" height="66" rx="14" fill="url(#gl2)"/><circle cx="144" cy="60" r="6" fill="#e9dcc2"/><circle cx="144" cy="80" r="6" fill="#e9dcc2"/><g stroke="#5a3a22" stroke-width="2"><path d="M136 96h16M136 102h16M136 108h16"/></g><rect x="56" y="130" width="8" height="10" fill="#5a3a22"/><rect x="136" y="130" width="8" height="10" fill="#5a3a22"/>`,
+ goggles:`${sh}<path d="M38 70c0-14 12-22 30-22h64c18 0 30 8 30 22v12c0 16-12 26-28 26-12 0-18-10-34-10s-22 10-34 10c-16 0-28-10-28-26z" fill="#1e2026"/><path d="M44 72c0-10 9-16 24-16h64c15 0 24 6 24 16v8c0 12-9 20-22 20-10 0-16-8-34-8s-24 8-34 8c-13 0-22-8-22-20z" fill="url(#gl)"/><path d="M44 72c0-10 9-16 24-16h30l-34 38c-12-2-20-10-20-22z" fill="#fff" opacity=".16"/><path d="M40 78c-12 0-18 6-18 14" stroke="#c9c4b8" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M160 78c12 0 18 6 18 14" stroke="#c9c4b8" stroke-width="8" fill="none" stroke-linecap="round"/><rect x="60" y="44" width="80" height="6" rx="3" fill="#b8b3a7"/>`,
+ ticket:`${sh}<g transform="rotate(-8 100 80)"><path d="M42 50h116v20a10 10 0 0 0 0 20v20H42V90a10 10 0 0 0 0-20z" fill="#d8473a"/><path d="M124 50v60" stroke="#fbf8f1" stroke-width="2" stroke-dasharray="4 4"/><text x="82" y="78" font-family="Archivo" font-weight="800" font-size="13" fill="#fbf8f1" text-anchor="middle">ADMIT</text><text x="82" y="94" font-family="Archivo" font-weight="800" font-size="13" fill="#fbf8f1" text-anchor="middle">ONE</text><text x="141" y="84" font-family="IBM Plex Mono" font-size="10" fill="#fbf8f1" text-anchor="middle">№24</text></g>`};
+ return `<svg viewBox="0 0 200 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="gl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5aa0e8"/><stop offset="1" stop-color="#7d5ad8"/></linearGradient><linearGradient id="gl2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></linearGradient><linearGradient id="mt" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".25"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".15"/></linearGradient><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6c16a"/><stop offset=".5" stop-color="#b88a2e"/><stop offset="1" stop-color="#e0b65a"/></linearGradient><linearGradient id="wd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".15"/><stop offset="1" stop-color="#000" stop-opacity=".15"/></linearGradient></defs><rect width="200" height="160" fill="${bg}"/><circle cx="160" cy="24" r="60" fill="#fff" opacity=".25"/>${A[k]||''}</svg>`;
+}
+let P=null,BOARD=null,LOADERR='';
+
+/* ---------- Views ---------- */
+function vHome(){
+ const t=D.today;const avg=D.games?Math.round(D.sum/D.games):0;
+ const vsBox=VS?`<div class="vs"><div class="mono small mute">Challenge · Daily #${String(VS.puz).padStart(3,'0')}</div><h2>${esc(VS.name)} scored ${VS.total.toLocaleString()}. Can you beat it?</h2>${tilesHTML(VS.tiles.split(''))}<div class="small mute">${PUZ&&VS.puz!==PUZ?'That challenge was for an earlier day. Today’s puzzle is ready for you.':'Same five products, same prices. No answers spoiled.'}</div></div>`:'';
+ const top=BOARD&&BOARD.top?BOARD.top.slice(0,3):[];
+ const me=BOARD&&BOARD.me;
+ const boardHTML=!BOARD?'<div class="small mute" style="padding:8px 4px">Loading scores…</div>':top.length?top.map(r=>`<div class="brow ${r.me?'me':''}"><span class="n">${r.rank}</span><span>${esc(r.me?r.name+' (you)':r.name)}</span><span class="s">${Number(r.total).toLocaleString()}</span></div>`).join('')+(me&&!top.some(r=>r.me)?`<div class="brow me"><span class="n">${me.rank}</span><span>${esc(me.name)} (you)</span><span class="s">${Number(me.total).toLocaleString()}</span></div>`:''):'<div class="small mute" style="padding:8px 4px">No scores yet today. Be the first!</div>';
+ const hero=LOADERR?`<section class="hero"><div class="lbl">Daily challenge</div><h1>Couldn’t load today’s puzzle</h1><div class="small" style="opacity:.9">${esc(LOADERR)}</div><button class="btn" id="retry">Try again</button></section>`
+  :!P?`<section class="hero"><div class="lbl">Daily challenge · ${DATESTR}</div><h1>Five prices. How close can you get?</h1>${tilesHTML([])}<button class="btn" disabled>Loading today’s puzzle…</button></section>`
+  :`<section class="hero"><div class="lbl">Daily challenge #${PUZS} · ${DATESTR}</div><h1>${t?'You’re done for today':'Five prices. How close can you get?'}</h1>${t?`<div class="row" style="justify-content:space-between"><span class="mono" style="font-size:28px;font-weight:600;flex:none">${t.total.toLocaleString()}</span>${tilesHTML(t.scores.map(tier))}</div>`:tilesHTML((P.answers||[]).map(a=>tier(a.points)))}<button class="btn" id="play-daily">${t?'See results & share':(P.answers||[]).length?'Continue today’s challenge':VS?'Accept the challenge':'Play today’s challenge'}</button></section>`;
+ return `<div class="stack">
+ ${vsBox}
+ ${hero}
+ <div class="card"><div class="stats">
+  <div class="stat"><b>${D.streak}</b><span>Streak</span></div>
+  <div class="stat"><b>${D.games}</b><span>Played</span></div>
+  <div class="stat"><b>${avg?avg.toLocaleString():'–'}</b><span>Average</span></div>
+  <div class="stat"><b>${D.best?D.best.toLocaleString():'–'}</b><span>Best</span></div>
+ </div></div>
+ <div class="card"><div class="row" style="justify-content:space-between;margin-bottom:6px"><h2 style="flex:none">Today’s top scores</h2><button class="btn soft" id="see-board" style="width:auto;min-height:40px;font-size:15px;flex:none">All</button></div>
+  <div class="board">${boardHTML}</div>
+ </div>
+ <div class="card"><div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="flex:none">Practice</h2><span class="small mute" style="flex:none">Best ${D.practiceBest?D.practiceBest.toLocaleString():'–'}</span></div>
+  <p class="small mute" style="margin:0 0 12px">Endless random prices. Doesn’t affect your streak.</p>
+  <button class="btn ghost" id="play-practice">Start practice round</button>
+ </div>
+ <div><h2 style="margin:4px 0 10px">Categories</h2><div class="cats">${CATS.map(c=>`<button class="cat" data-cat="${esc(c)}" style="background:${CATBG[c]}">${esc(c)}<span>Practice</span></button>`).join('')}</div><div class="note">Tap a category for a practice round. Doesn’t affect your streak.</div></div>
+ </div>`;
+}
+function curQ(){return G.mode==='daily'?G.qs[G.i]:G.cur;}
+
+function vPlay(){
+ if(G.phase==='load')return `<div class="card" style="margin-top:20px"><div class="small mute">Finding a price to guess…</div></div>`;
+ const q=curQ();const rv=G.rev[G.i]||{};const n=G.mode==='daily'?5:null;
+ const prog=n?`<div class="prog">${Array.from({length:5},(_,k)=>`<i class="${k<=G.i?'on':''}"></i>`).join('')}</div>`:`<div class="row small mute" style="justify-content:space-between;margin:4px 0 12px"><span style="flex:none">${G.cat?esc(G.cat):'Practice'} · question ${G.i+1}</span><span class="mono" style="flex:none">${G.scores.reduce((a,b)=>a+b,0).toLocaleString()} pts</span></div>`;
+ const head=`${prog}<div class="art">${art(q.art,CATBG[q.cat]||'#e6e3dc')}<span class="tag">${esc(q.cat)} · ${esc(q.diff)}</span></div><div class="qtext">${esc(q.q)}</div><p class="basis">${esc(q.basis)}</p>`;
+ if(G.phase==='ask'){
+  return `${head}<form id="gform" autocomplete="off"><div class="timer" id="timer" role="timer" aria-label="Time left"><span class="track"><i id="tbar"></i></span><b id="tnum">${TLIMIT}</b></div><div class="field wait" id="field"><span>$</span><input id="guess" inputmode="decimal" enterkeyhint="done" placeholder="0" aria-label="Your guess in dollars" disabled></div><div class="hint" id="hint">Reading time · tap the box to skip</div><button class="btn go" id="submit" disabled>Lock in guess</button></form>${n?'':'<button class="btn soft" id="end-practice" style="margin-top:10px">End practice</button>'}`;
+ }
+ const g=G.guesses[G.i],p=G.scores[G.i],t=tier(p),out=(G.timeouts||[])[G.i],none=g==null;
+ const diff=none?0:g-rv.price,pct=diff/rv.price*100;
+ const last=n?G.i===4:false;
+ const lines=none?`<div style="border-bottom:0"><span>Your guess</span><b>No guess</b></div>`:`<div><span>Your guess</span><b>${money(g)}</b></div><div><span>Difference</span><b>${diff>=0?'+':'−'}${money(Math.abs(diff))}</b></div><div style="border-bottom:0"><span>Off by</span><b>${pct>=0?'+':'−'}${Math.abs(pct)<10?Math.abs(pct).toFixed(1):Math.round(Math.abs(pct)).toLocaleString()}%</b></div>`;
+ return `${head}<div class="reveal">
+  <div class="card"><div class="small mute">Actual price</div><div class="price stamp">${money(rv.price)}</div>
+  <div class="lines" style="margin-top:12px">${lines}</div>
+  ${out?`<div class="timeup">${none?'Time’s up! No guess entered.':'Time’s up! We locked in what you’d typed.'}</div>`:''}
+  </div>
+  <div class="card pts"><span class="verdict"><i class="tile ${t}"></i>${none?'Out of time':VERDICT[t]}</span><span class="big" id="ptsnum">0</span></div>
+  <div class="card fact">${esc(rv.fact)}<div class="small mute" style="margin-top:8px">Source: <a href="${esc(rv.url)}" target="_blank" rel="noopener">${esc(rv.src)}</a></div></div>
+  <button class="btn go" id="next">${last?'See my results':'Next question'}</button>
+  ${n?'':'<button class="btn soft" id="end-practice">End practice</button>'}
+ </div>`;
+}
+
+function vResults(){
+ const t=D.today;const tiers=t.scores.map(tier);const nm=D.name||'';
+ const vs=VS&&VS.puz===PUZ?`<div class="vs"><h2>${t.total>VS.total?`You beat ${esc(VS.name)} by ${(t.total-VS.total).toLocaleString()}!`:t.total===VS.total?`Dead even with ${esc(VS.name)}.`:`${esc(VS.name)} wins by ${(VS.total-t.total).toLocaleString()}.`}</h2><div class="row small"><span>${esc(VS.name)}</span>${tilesHTML(VS.tiles.split(''))}</div><div class="row small"><span>You</span>${tilesHTML(tiers)}</div></div>`:'';
+ return `<div class="stack">
+ ${vs}
+ <div class="receipt">
+  <div class="row" style="justify-content:space-between"><b style="font:800 20px Archivo,sans-serif;flex:none">Guess the Price</b><span class="mono small" style="flex:none">#${PUZS}</span></div>
+  <div class="mono small" style="color:#6d675b">${DATESTR} · ${rank(t.total)}</div>
+  <hr>
+  <div class="row" style="align-items:flex-end;justify-content:space-between"><span class="tot" style="flex:none">${t.total.toLocaleString()}</span><span class="mono" style="flex:none;color:#6d675b">/ 5,000</span></div>
+  <hr>
+  ${t.scores.map((p,i)=>`<div class="rl"><span>${i+1}.</span><span class="bar"><i style="width:${Math.max(3,p/10)}%;background:${TIERCOL[tier(p)]}"></i></span><span style="text-align:right">${p}</span></div>`).join('')}
+  <hr>
+  <div class="row mono small" style="justify-content:space-between"><span style="flex:none">🔥 ${D.streak}-day streak</span><span style="flex:none">${BOARD&&BOARD.me?`Rank #${BOARD.me.rank} of ${BOARD.players}`:'Ranking…'}</span></div>
+ </div>
+ <div class="card stack">
+  <h2>Share your receipt</h2>
+  <div class="seg" role="tablist"><button data-fmt="story" class="${shareFmt==='story'?'on':''}">Story 9:16</button><button data-fmt="post" class="${shareFmt==='post'?'on':''}">Post 4:5</button><button data-fmt="text" class="${shareFmt==='text'?'on':''}">Text</button></div>
+  <div id="sharebox"></div>
+  <label for="nm">Your name on the leaderboard and challenge links</label>
+  <input class="txt" id="nm" maxlength="14" placeholder="e.g. drew" value="${esc(nm)}">
+  <button class="btn go" id="share">Share results</button>
+  <button class="btn ghost" id="copylink">Copy challenge link</button>
+  <div class="note" id="sharenote">Press and hold the image to save it.</div>
+ </div>
+ <div class="card"><h2 style="margin-bottom:8px">Your answers</h2><div class="lines" style="font:15px Inter,sans-serif">${(t.items||[]).map(it=>`<div><span>${esc(it.name)}</span><b>${money(it.price)}</b></div>`).join('')}</div><p class="small mute" style="margin:10px 0 0">Answers never appear on shared cards.</p></div>
+ <button class="btn soft" id="to-home">Back to today</button>
+ </div>`;
+}
+
+function vBoard(){
+ const b=BOARD;
+ const rows=!b?'<div class="small mute" style="padding:8px 4px">Loading…</div>':b.err?'<div class="small mute" style="padding:8px 4px">Couldn’t load the leaderboard. Try again in a moment.</div>':b.top.length?b.top.map(r=>`<div class="brow ${r.me?'me':''}"><span class="n">${r.rank}</span><span>${esc(r.me?r.name+' (you)':r.name)}</span><span class="s">${Number(r.total).toLocaleString()}</span></div>`).join('')+(b.me&&!b.top.some(r=>r.me)?`<div class="brow me"><span class="n">${b.me.rank}</span><span>${esc(b.me.name)} (you)</span><span class="s">${Number(b.me.total).toLocaleString()}</span></div>`:''):'<div class="small mute" style="padding:8px 4px">No finished games yet today.</div>';
+ return `<div class="stack"><h1>Leaderboard</h1>
+ <div class="seg"><button class="on">Today</button><button disabled title="Coming soon">Week</button><button disabled title="Coming soon">All time</button></div>
+ <div class="card board">${rows}</div>
+ <div class="note">${b&&b.players?`${b.players} player${b.players===1?'':'s'} finished Daily #${PUZS}. `:''}Set your name on the results screen. Weekly, all-time and friends boards are coming.</div></div>`;
+}
+
+function vStats(){
+ const tot=Object.values(D.tiers).reduce((a,b)=>a+b,0)||1;const avg=D.games?Math.round(D.sum/D.games):0;
+ return `<div class="stack"><h1>Your stats</h1>
+ <div class="card"><div class="stats">
+  <div class="stat"><b>${D.streak}</b><span>Streak</span></div><div class="stat"><b>${D.maxStreak}</b><span>Longest</span></div>
+  <div class="stat"><b>${D.games}</b><span>Played</span></div><div class="stat"><b>${D.best?D.best.toLocaleString():'–'}</b><span>Best</span></div>
+ </div></div>
+ <div class="card"><h2 style="margin-bottom:12px">How close you get</h2><div class="dist">${['p','g','y','o','r'].map(k=>`<div class="drow"><span>${TIERNAME[k]}</span><span class="bar"><i style="width:${D.tiers[k]/tot*100}%;background:${TIERCOL[k]}"></i></span><b>${D.tiers[k]}</b></div>`).join('')}</div>
+ <p class="small mute" style="margin:12px 0 0">Average daily score: <span class="mono">${avg?avg.toLocaleString():'–'}</span> · Practice best: <span class="mono">${D.practiceBest?D.practiceBest.toLocaleString():'–'}</span></p></div>
+ <div class="card"><h2 style="margin-bottom:8px">Achievements</h2><div class="lines">
+  <div><span>First receipt — finish a daily</span><b>${D.games?'✓':'–'}</b></div>
+  <div><span>Bullseye — score a perfect 1,000</span><b>${D.tiers.p?'✓':'–'}</b></div>
+  <div><span>Habit — 7-day streak</span><b>${D.maxStreak>=7?'✓':D.maxStreak+'/7'}</b></div>
+  <div style="border-bottom:0"><span>Sharp shopper — 3,750+ in a day</span><b>${D.best>=3750?'✓':'–'}</b></div>
+ </div></div>
+ <button class="btn soft" id="reset">Reset my data</button>
+ <div class="note">Your stats are saved on this device. Scores and the leaderboard are saved on the server.</div></div>`;
+}
+
+/* ---------- Share card (canvas) ---------- */
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+function drawCard(fmt){
+ const t=D.today,cv=$('#cv'),W=1080,H=fmt==='story'?1920:1350;cv.width=W;cv.height=H;const c=cv.getContext('2d');
+ c.fillStyle='#0a8a4c';c.fillRect(0,0,W,H);
+ c.fillStyle='rgba(255,255,255,.07)';for(let i=0;i<14;i++){c.beginPath();c.arc(W*.85,H*.08,120+i*90,0,Math.PI*2);c.lineWidth=2;c.strokeStyle='rgba(255,255,255,.06)';c.stroke();}
+ const story=fmt==='story',px=story?110:120,pw=W-px*2,top=story?260:110,ph=story?1300:1010,z=story?1:.82;
+ // receipt with zigzag bottom
+ c.save();c.shadowColor='rgba(0,0,0,.25)';c.shadowBlur=40;c.shadowOffsetY=16;c.fillStyle='#fbf8f1';c.beginPath();c.moveTo(px,top);c.lineTo(px+pw,top);c.lineTo(px+pw,top+ph);const zz=36;for(let x=px+pw;x>px;x-=zz){c.lineTo(x-zz/2,top+ph+18);c.lineTo(x-zz,top+ph);}c.lineTo(px,top);c.fill();c.restore();
+ const L=px+64,R=px+pw-64;let y=top+(110*z);
+ c.fillStyle='#17150f';c.textBaseline='alphabetic';
+ c.font=`800 ${62*z}px Archivo`;c.fillText('Guess the Price',L,y);
+ c.font=`500 ${34*z}px "IBM Plex Mono"`;c.fillStyle='#6d675b';y+=64*z;c.fillText(`Daily #${PUZS} · ${DATESTR}`,L,y);
+ const dash=yy=>{c.save();c.setLineDash([14,12]);c.strokeStyle='#c9bfac';c.lineWidth=3;c.beginPath();c.moveTo(L,yy);c.lineTo(R,yy);c.stroke();c.restore();};
+ y+=50*z;dash(y);
+ y+=200*z;c.fillStyle='#17150f';c.font=`600 ${190*z}px "IBM Plex Mono"`;c.fillText(t.total.toLocaleString(),L-8,y);
+ c.font=`500 ${42*z}px "IBM Plex Mono"`;c.fillStyle='#6d675b';c.textAlign='right';c.fillText('/ 5,000',R,y);c.textAlign='left';
+ y+=70*z;c.fillStyle='#0a8a4c';c.font=`700 ${44*z}px Archivo`;c.fillText(rank(t.total),L,y);
+ y+=50*z;dash(y);y+=40*z;
+ const rowH=96*z,bx=L+90*z,bw=R-bx-150*z;
+ t.scores.forEach((p,i)=>{const cy=y+rowH*i+rowH/2;c.fillStyle='#17150f';c.font=`500 ${40*z}px "IBM Plex Mono"`;c.fillText((i+1)+'.',L,cy+14*z);
+  rr(c,bx,cy-20*z,bw,40*z,8);c.fillStyle='#e8e1d2';c.fill();rr(c,bx,cy-20*z,Math.max(bw*.03,bw*p/1000),40*z,8);c.fillStyle=TIERCOL[tier(p)];c.fill();
+  c.fillStyle='#17150f';c.textAlign='right';c.font=`600 ${40*z}px "IBM Plex Mono"`;c.fillText(p.toLocaleString(),R,cy+14*z);c.textAlign='left';});
+ y+=rowH*5+20*z;dash(y);y+=78*z;
+ c.fillStyle='#17150f';c.font=`600 ${42*z}px "IBM Plex Mono"`;c.fillText(`🔥 ${D.streak}-day streak`,L,y);
+ y+=96*z;c.font=`800 ${52*z}px Archivo`;c.fillText('Can you beat my score?',L,y);
+ c.fillStyle='#fff';c.textAlign='center';c.font=`700 ${story?50:44}px Archivo`;c.fillText('Play today’s challenge',W/2,top+ph+(story?150:110));
+ c.font=`500 ${story?34:30}px "IBM Plex Mono"`;c.globalAlpha=.85;c.fillText('Five prices · one minute',W/2,top+ph+(story?210:160));c.globalAlpha=1;c.textAlign='left';
+ return cv;
+}
+function shareText(){const t=D.today;return `Guess the Price #${PUZS}\n${t.total.toLocaleString()} / 5,000 · ${rank(t.total)}\n${t.scores.map(p=>EMOJI[tier(p)]).join('')}\n🔥 ${D.streak}-day streak\nCan you beat me?`;}
+function link(){const nm=(D.name||'friend').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,14)||'friend';return location.href.split('#')[0]+`#vs-${PUZ}-${D.today.total}-${D.today.scores.map(tier).join('')}-${nm}`;}
+let imgURL='';
+function paintShare(){
+ const box=$('#sharebox');if(!box)return;
+ if(shareFmt==='text'){box.innerHTML=`<div class="textshare">${esc(shareText())}</div>`;$('#sharenote').textContent='Paste anywhere: iMessage, WhatsApp, group chats.';return;}
+ box.innerHTML='<div class="note">Printing your receipt…</div>';
+ (document.fonts?Promise.all(['800 40px Archivo','700 40px Archivo','500 40px "IBM Plex Mono"','600 40px "IBM Plex Mono"'].map(f=>document.fonts.load(f))).catch(()=>{}):Promise.resolve()).then(()=>{imgURL=drawCard(shareFmt).toDataURL('image/png');box.innerHTML=`<img class="shareimg" alt="Your Guess the Price results card" src="${imgURL}">`;$('#sharenote').textContent='Press and hold the image to save it.';});
+}
+async function copy(s,msg){try{await navigator.clipboard.writeText(s);toast(msg);}catch(e){toast('Copy blocked here. Select the text instead.');}}
+async function doShare(){
+ const txt=shareText()+'\n'+link();
+ try{
+  if(shareFmt!=='text'&&navigator.canShare){const blob=await (await fetch(imgURL)).blob();const f=new File([blob],'guess-the-price.png',{type:'image/png'});if(navigator.canShare({files:[f]})){await navigator.share({files:[f],text:txt});return;}}
+  if(navigator.share){await navigator.share({text:txt});return;}
+ }catch(e){if(e&&e.name==='AbortError')return;}
+ copy(txt,'Results copied. Paste them anywhere.');
+}
+
+/* ---------- Game flow (scores come from the server) ---------- */
+async function loadPuzzle(){
+ LOADERR='';
+ try{
+  P=await rpc('get_puzzle',{p_date:TODAY});
+  PUZ=P.puzzle_no;PUZS=String(PUZ).padStart(3,'0');
+  const a=P.answers||[];
+  // Finished on another device, or local data was cleared: rebuild today's receipt from the server.
+  if(a.length===5&&!D.today){D.today={date:TODAY,puz:PUZ,scores:a.map(x=>x.points),items:a.map((x,i)=>({name:P.questions[i].name,price:Number(x.price)})),total:a.reduce((s,x)=>s+x.points,0)};save();}
+ }catch(e){LOADERR=e.message||'Check your connection.';}
+ if(!G)render();
+ loadBoard();
+}
+async function loadBoard(){
+ if(!PUZ)return;
+ try{BOARD=await rpc('get_leaderboard',{p_puzzle:PUZ,p_limit:50});}catch(e){BOARD={top:[],me:null,players:0,err:true};}
+ if(!G&&(tab==='home'||tab==='board'||tab==='results'))render();
+}
+async function start(mode,cat){
+ if(mode==='daily'){
+  if(!P)return;
+  if(D.today){G=null;tab='results';render();return;}
+  const a=P.answers||[];
+  G={mode,qs:P.questions,i:a.length,scores:a.map(x=>x.points),guesses:a.map(x=>x.guess==null?null:Number(x.guess)),rev:a.map(x=>({price:Number(x.price),fact:x.fact,src:x.src,url:x.url})),phase:'ask'};
+  render();return;
+ }
+ G={mode,cat:cat||null,seen:[],i:0,scores:[],guesses:[],rev:[],phase:'load'};render();
+ await nextPractice();
+}
+async function nextPractice(){
+ try{
+  const q=await rpc('get_practice',{p_date:TODAY,p_cat:G.cat,p_exclude:G.seen});
+  if(!q){toast(G.seen.length?'You’ve seen every practice question available right now.':'No practice questions available right now.');endPractice();return;}
+  G.cur=q;G.seen.push(q.id);G.phase='ask';G.deadline=0;G.readUntil=0;render();window.scrollTo(0,0);
+ }catch(e){toast(e.message);G=null;render();}
+}
+async function submit(timeout){
+ if(!G||G.phase!=='ask'||G.busy)return;
+ const v=parse($('#guess').value),ok=v>0;if(!ok&&!timeout)return;
+ stopTimer();G.busy=true;
+ const btn=$('#submit');if(btn){btn.disabled=true;btn.textContent='Checking…';}
+ const inp=$('#guess');if(inp)inp.disabled=true;
+ const q=curQ();
+ try{
+  const r=G.mode==='daily'
+   ?await rpc('submit_guess',{p_date:TODAY,p_index:G.i,p_guess:ok?v:null})
+   :await rpc('reveal_practice',{p_date:TODAY,p_id:q.id,p_guess:ok?v:null});
+  G.timeouts=G.timeouts||[];G.timeouts[G.i]=!!timeout;
+  G.guesses[G.i]=ok?v:null;G.scores[G.i]=r.points;G.rev[G.i]={price:Number(r.price),fact:r.fact,src:r.src,url:r.url};
+  G.phase='reveal';G.deadline=0;G.readUntil=0;G.busy=false;render();
+  const el=$('#ptsnum'),target=G.scores[G.i],t0=performance.now(),dur=matchMedia('(prefers-reduced-motion:reduce)').matches?0:700;
+  const step=n=>{const k=dur?Math.min(1,(n-t0)/dur):1;el.textContent='+'+Math.round(target*(1-(1-k)**3)).toLocaleString();if(k<1)requestAnimationFrame(step);};requestAnimationFrame(step);
+ }catch(e){
+  G.busy=false;toast('Couldn’t reach the server. Tap Lock in to try again.');
+  if(btn){btn.disabled=false;btn.textContent='Lock in guess';}if(inp)inp.disabled=false;
+ }
+}
+function next(){
+ if(G.mode==='daily'&&G.i===4){finishDaily();return;}
+ if(G.mode==='practice'){G.i++;G.phase='load';render();nextPractice();return;}
+ G.i++;G.phase='ask';render();window.scrollTo(0,0);
+}
+function finishDaily(){
+ const total=G.scores.reduce((a,b)=>a+b,0);
+ if(D.last!==TODAY){D.streak=D.last===YDAY?D.streak+1:1;D.maxStreak=Math.max(D.maxStreak,D.streak);D.games++;D.sum+=total;D.best=Math.max(D.best,total);G.scores.forEach(p=>D.tiers[tier(p)]++);}
+ D.last=TODAY;D.today={date:TODAY,puz:PUZ,scores:G.scores.slice(),items:G.qs.map((q,i)=>({name:q.name,price:G.rev[i].price})),total};save();
+ P.answers=G.scores.map((p,i)=>({idx:i,points:p,price:G.rev[i].price}));
+ G=null;tab='results';render();window.scrollTo(0,0);loadBoard();
+}
+function endPractice(){const tot=G?G.scores.reduce((a,b)=>a+b,0):0;if(tot>D.practiceBest){D.practiceBest=tot;save();}if(G&&G.scores.length)toast(`Practice: ${tot.toLocaleString()} pts in ${G.scores.length} questions`);G=null;tab='home';render();}
+
+/* ---------- 15-second question timer ---------- */
+const TLIMIT=15,READ=3;let tRAF=0;
+function stopTimer(){cancelAnimationFrame(tRAF);tRAF=0;}
+function startTimer(){
+ stopTimer();if(!G.deadline&&!G.readUntil)G.readUntil=Date.now()+READ*1000;
+ const box=$('#timer'),bar=$('#tbar'),num=$('#tnum'),inp=$('#guess'),fld=$('#field');
+ const tick=()=>{if(!G||G.phase!=='ask'||!document.body.contains(bar))return;
+  if(G.readUntil){ // reading phase: bar fills up, input locked, keyboard stays down
+   const r=G.readUntil-Date.now();
+   if(r>0){box.classList.add('read');bar.style.transform=`scaleX(${1-r/(READ*1000)})`;num.textContent=Math.ceil(r/1000);tRAF=requestAnimationFrame(tick);return;}
+   G.readUntil=0;G.deadline=Date.now()+TLIMIT*1000;
+   box.classList.remove('read');fld.classList.remove('wait');inp.disabled=false;inp.focus({preventScroll:true});
+   $('#hint').textContent='Tip: type 35k or 8m for big numbers';
+  }
+  if(inp.disabled){inp.disabled=false;fld.classList.remove('wait');box.classList.remove('read');inp.focus({preventScroll:true});}
+  const left=Math.max(0,G.deadline-Date.now()),s=Math.ceil(left/1000);
+  bar.style.transform=`scaleX(${left/(TLIMIT*1000)})`;num.textContent=s;
+  box.classList.toggle('warn',s<=7&&s>3);box.classList.toggle('crit',s<=3);
+  if(left<=0){submit(true);return;}
+  tRAF=requestAnimationFrame(tick);};
+ tick();
+}
+/* ---------- Render & events ---------- */
+function render(){
+ chip();
+ V.innerHTML=G?vPlay():tab==='results'&&D.today?vResults():tab==='board'?vBoard():tab==='stats'?vStats():vHome();
+ document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',!G&&(b.dataset.tab===tab||(tab==='results'&&b.dataset.tab==='home'))));
+ if(G&&G.phase==='ask')startTimer();else stopTimer();
+ if(!G&&tab==='results')paintShare();
+}
+V.addEventListener('click',e=>{
+ if(G&&G.readUntil&&e.target.closest('#field,#timer')){G.readUntil=Date.now();return;}
+ const b=e.target.closest('button');if(!b)return;
+ if(b.id==='play-daily')start('daily');
+ else if(b.id==='play-practice')start('practice');
+ else if(b.dataset.cat)start('practice',b.dataset.cat);
+ else if(b.id==='next')next();
+ else if(b.id==='retry'){LOADERR='';render();loadPuzzle();}
+ else if(b.id==='end-practice'){e.preventDefault();endPractice();}
+ else if(b.id==='see-board')setTab('board');
+ else if(b.id==='to-home')setTab('home');
+ else if(b.id==='share')doShare();
+ else if(b.id==='copylink')copy(link(),'Challenge link copied');
+ else if(b.dataset.fmt){shareFmt=b.dataset.fmt;document.querySelectorAll('.seg [data-fmt]').forEach(x=>x.classList.toggle('on',x===b));paintShare();}
+ else if(b.id==='reset'){if(b.dataset.armed){try{localStorage.removeItem('gtp2')}catch(x){}D={streak:0,maxStreak:0,last:null,games:0,best:0,sum:0,tiers:{p:0,g:0,y:0,o:0,r:0},today:null,practiceBest:0,name:''};render();toast('Data reset');}else{b.dataset.armed=1;b.textContent='Tap again to confirm';}}
+});
+V.addEventListener('input',e=>{
+ if(e.target.id==='guess'){const v=parse(e.target.value);$('#submit').disabled=!(v>0);$('#hint').textContent=v>0?short(v):'Tip: type 35k or 8m for big numbers';}
+ if(e.target.id==='nm'){D.name=e.target.value.replace(/[^A-Za-z0-9]/g,'').slice(0,14);save();clearTimeout(nameT);nameT=setTimeout(()=>{if(D.name&&D.today)rpc('set_display_name',{p_name:D.name}).then(loadBoard).catch(()=>{});},700);}
+});
+let nameT=0;
+V.addEventListener('submit',e=>{e.preventDefault();submit();});
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{if(G&&G.mode==='daily'&&!confirmLeave(b))return;G=null;setTab(b.dataset.tab);}));
+function confirmLeave(b){if(b.dataset.armed){return true;}b.dataset.armed=1;toast('Tap again to leave. Today’s progress will be lost.');setTimeout(()=>delete b.dataset.armed,2500);return false;}
+$('#home-btn').addEventListener('click',()=>{if(G)return;setTab('home');});
+addEventListener('hashchange',()=>{readHash();if(!G){tab='home';render();}});
+const boot=()=>{render();loadPuzzle();if(D.name)rpc('set_display_name',{p_name:D.name}).catch(()=>{});};
+boot();
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&dkey(new Date())!==TODAY)location.reload();});
+}
+</script>
+</body>
+</html>
